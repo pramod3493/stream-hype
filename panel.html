@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#1f1942">
+<title>StreamHype</title>
+<style>
+  :root{--pink:#ff4696;--teal:#00e6c8;--yellow:#ffd600;--bg:#0f0a28;--text:#eee9ff;--mut:#9d93d6}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{margin:0;min-height:100vh;background:linear-gradient(180deg,#32197a,var(--bg) 70%);color:var(--text);
+    font-family:"Segoe UI",system-ui,Arial,sans-serif;padding:16px;user-select:none}
+  h1{margin:4px 0 2px;font-family:"Arial Black",Arial;font-size:22px;letter-spacing:1px}
+  .status{font-size:13px;color:var(--mut);margin-bottom:14px}
+  .status .dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#e33;margin-right:6px;vertical-align:middle}
+  .status.ok .dot{background:var(--teal)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+  button{border:0;border-radius:18px;padding:22px 8px;min-height:110px;font-family:"Arial Black",Arial;font-size:18px;
+    color:#0f0a28;background:var(--c);box-shadow:0 6px 0 rgba(0,0,0,.35);cursor:pointer;transition:transform .06s}
+  button:active{transform:translateY(4px);box-shadow:0 2px 0 rgba(0,0,0,.35)}
+  button small{display:block;margin-top:6px;font-family:"Segoe UI",Arial;font-weight:700;font-size:12px;opacity:.7}
+  button.fight{background:#2a2058;color:#fff;border:3px solid var(--pink)}
+  button.fight.on{background:var(--pink);animation:beat .46875s infinite}
+  button.stop{background:#3a3170;color:#fff}
+  @keyframes beat{50%{filter:brightness(1.25)}}
+</style>
+</head>
+<body>
+<h1 id="name">StreamHype</h1>
+<div class="status" id="status"><span class="dot"></span><span id="stext">connecting…</span></div>
+<div class="grid" id="grid"></div>
+<script>
+let COLORS = {pink:"#ff4696", teal:"#00e6c8", yellow:"#ffd600"}, fightBtn = null;
+async function load(){
+  const cfg = await (await fetch("/config")).json();
+  COLORS = Object.assign(COLORS, (cfg.theme || {}).colors || {});
+  for (const k of ["pink","teal","yellow"]) document.documentElement.style.setProperty("--" + k, COLORS[k]);
+  document.getElementById("name").textContent = cfg.name || "StreamHype";
+  document.title = cfg.name || "StreamHype";
+  const g = document.getElementById("grid"); g.innerHTML = "";
+  for (const m of cfg.moments){
+    const b = document.createElement("button"), kind = m.type || "moment";
+    b.className = kind;
+    b.style.setProperty("--c", COLORS[m.color] || m.color || COLORS.teal);
+    b.textContent = m.label || m.id;
+    if (m.key){ const s = document.createElement("small"); s.textContent = m.key; b.appendChild(s); }
+    b.onclick = () => { fetch("/fire/" + encodeURIComponent(m.id), {method:"POST"}); if (navigator.vibrate) navigator.vibrate(30); };
+    if (kind === "fight"){ fightBtn = b; b.classList.toggle("on", !!cfg.fight_on); }
+    g.appendChild(b);
+  }
+}
+function connect(){
+  const es = new EventSource("/events"), st = document.getElementById("status"), tx = document.getElementById("stext");
+  es.onopen = () => { st.classList.add("ok"); tx.textContent = "connected"; };
+  es.onerror = () => { st.classList.remove("ok"); tx.textContent = "StreamHype isn't running? retrying…"; };
+  es.onmessage = e => { const m = JSON.parse(e.data); if (m.type === "fight" && fightBtn) fightBtn.classList.toggle("on", m.on); };
+}
+load().then(connect).catch(() => setTimeout(() => location.reload(), 3000));
+</script>
+</body>
+</html>

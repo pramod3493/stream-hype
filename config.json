@@ -1,0 +1,27 @@
+{
+  "name": "StreamHype",
+  "port": 8777,
+  "phone": false,
+
+  "theme": {
+    "colors": { "pink": "#ff4696", "teal": "#00e6c8", "yellow": "#ffd600" },
+    "banner_top": 120
+  },
+
+  "fight": {
+    "label": "FIGHT MODE",
+    "music": "fight_loop.wav",
+    "bpm": 128,
+    "auto_off_seconds": 90
+  },
+
+  "moments": [
+    { "id": "knock",  "key": "F6",  "label": "Knock",      "title": "KNOCK!",       "sub": "One down! 💀",           "color": "pink",   "sound": "knock.wav",  "seconds": 3.0, "fx": "hit" },
+    { "id": "wipe",   "key": "F7",  "label": "Squad Wipe", "title": "SQUAD WIPE!",  "sub": "Whole team gone! 🧹",    "color": "teal",   "sound": "wipe.wav",   "seconds": 4.0, "fx": "flash" },
+    { "id": "win",    "key": "F8",  "label": "Victory",    "title": "VICTORY! 🏆",   "sub": "GG everyone!",           "color": "yellow", "sound": "win.wav",    "seconds": 6.5, "fx": "confetti" },
+    { "id": "fail",   "key": "F9",  "label": "Fail",       "title": "FAIL.",        "sub": "Well... that happened 😅", "color": "pink",  "sound": "fail.wav",   "seconds": 4.0, "fx": "respawn" },
+    { "id": "clutch", "key": "F10", "label": "Clutch",     "title": "CLUTCH!",      "sub": "Did you see that?! 🔥",  "color": "teal",   "sound": "clutch.wav", "seconds": 4.0, "fx": "flash" },
+    { "id": "fight",  "key": "F11", "label": "Fight Mode", "type": "fight" },
+    { "id": "stop",   "key": "Shift+F11", "label": "Stop All", "type": "stop" }
+  ]
+}
