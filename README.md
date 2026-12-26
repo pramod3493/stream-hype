@@ -17,12 +17,17 @@ Press a key (or tap your phone) while you play, and a hype banner with a sound p
 
 1. Install **Python 3.9 or newer** from [python.org](https://www.python.org/downloads/). In the installer, tick **Add python.exe to PATH**.
 2. Download this repo: green **Code** button > **Download ZIP**, then unzip it anywhere.
-3. Double-click **`start.bat`**. A window opens and lists your hotkeys. Keep it open while you stream.
+3. Double-click **`start.bat`**. A window opens and lists your hotkeys. Keep it open while you stream. Start it **before** you open OBS.
 4. In **OBS**: **Sources > + > Browser**
    - URL: `http://localhost:8777/overlay`
    - Width **1920**, Height **1080**
    - Tick **Control audio via OBS**
    - Put it at the **top** of your source list, above your game.
+
+   | 1. Pick **Browser** | 2. Fill in the marked fields | 3. Top of the list, eye icon on |
+   |---|---|---|
+   | ![Add Source window with Browser marked](docs/obs-add-browser.png) | ![Browser source properties: URL, width, height and audio](docs/obs-properties.png) | ![Sources list with the overlay on top and its eye icon marked](docs/obs-sources.png) |
+
 5. Press **F6**. You should see **KNOCK!** in the OBS preview and hear it in the Audio Mixer.
 
 To hear the sounds yourself too: Audio Mixer > ⚙ next to the source > **Advanced Audio Properties** > Audio Monitoring: **Monitor and Output**.
@@ -112,9 +117,21 @@ The overlay and the button panel work. Global hotkeys are Windows-only, so use t
 |---|---|
 | "F7 is taken by another program" | Another app (often an OBS hotkey) uses it. Pick a different `key` in `config.json`. |
 | Banner shows, but no sound on stream | Tick **Control audio via OBS** on the Browser source and check its volume in the Audio Mixer. |
-| Overlay is blank | Is the `start.bat` window open? Is the URL `http://localhost:8777/overlay`? Right-click the source > **Refresh**. |
+| Key presses show in the `start.bat` window, but nothing appears in OBS | OBS was probably opened before StreamHype, so the overlay never loaded. See [below](#key-presses-show-in-the-window-but-not-in-obs). |
+| Overlay is blank | Is the `start.bat` window open? Is the URL `http://localhost:8777/overlay`? Is the source's eye icon on, and is it above your game? |
 | "Port 8777 is busy" | StreamHype is already running, or set another `port`. |
 | Phone can't open the panel | Same Wi-Fi? Allowed in the firewall for Private networks? Started with `--phone`? |
+
+### Key presses show in the window, but not in OBS
+
+If OBS opens before `start.bat` is running, the overlay gets an error page, and OBS doesn't retry by itself. You can fix it while you're live, without restarting OBS or the stream:
+
+1. Check that the `start.bat` window is open.
+2. In **Sources**, click the **eye icon** next to the overlay to hide it, then click it again to show it.
+3. Still nothing? Select the overlay and click **Refresh** in the bar below the preview.
+4. Press **F6** to test.
+
+To avoid it, start `start.bat` before OBS. Also tick **Shutdown source when not visible** in the source's **Properties**, so the eye icon always reloads the overlay.
 
 **Security:** phone mode has no password. Anyone on your Wi-Fi who knows the address can press the buttons. Only use it on your home network.
 
